@@ -7,39 +7,80 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+/**
+cap - 3
+[]; h - 0; t - 0
+
+push(1) -> [1]; h - 0; t - 1
+push(2) -> [1, 2]; h - 0; t - 2
+push(3) -> [1, 2, 3]; h - 0; t - 0
+
+pop() -> [0, 2, 3]; h - 1; t - 0
+push(4) -> [4, 2, 3]; h - 1; t - 1
+
+**/
+
 // go test -v homework_test.go
 
 type CircularQueue struct {
 	values []int
-	// need to implement
+	head   int
+	tail   int
+	cap    int
+	count  int // Отслеживаем текущее количество элементов
 }
 
 func NewCircularQueue(size int) CircularQueue {
-	return CircularQueue{} // need to implement
+	if size < 0 {
+		size = 0
+	}
+	return CircularQueue{
+		values: make([]int, size),
+		cap:    size,
+	}
 }
 
 func (q *CircularQueue) Push(value int) bool {
-	return false // need to implement
+	if q.Full() {
+		return false
+	}
+	q.values[q.tail] = value
+	q.tail = (q.tail + 1) % q.cap
+	q.count++
+	return true
 }
 
 func (q *CircularQueue) Pop() bool {
-	return false // need to implement
+	if q.Empty() {
+		return false
+	}
+	q.head = (q.head + 1) % q.cap
+	q.count--
+	return true
 }
 
 func (q *CircularQueue) Front() int {
-	return -1 // need to implement
+	if q.Empty() {
+		return -1
+	}
+	return q.values[q.head]
 }
 
 func (q *CircularQueue) Back() int {
-	return -1 // need to implement
+	if q.Empty() {
+		return -1
+	}
+	// Берем индекс перед tail с учетом кольцевого сдвига
+	lastIdx := (q.tail - 1 + q.cap) % q.cap
+	return q.values[lastIdx]
 }
 
 func (q *CircularQueue) Empty() bool {
-	return false // need to implement
+	return q.count == 0
 }
 
 func (q *CircularQueue) Full() bool {
-	return false // need to implement
+	return q.count == q.cap
 }
 
 func TestCircularQueue(t *testing.T) {
@@ -67,6 +108,7 @@ func TestCircularQueue(t *testing.T) {
 	assert.Equal(t, 3, queue.Back())
 
 	assert.True(t, queue.Pop())
+
 	assert.False(t, queue.Empty())
 	assert.False(t, queue.Full())
 	assert.True(t, queue.Push(4))
